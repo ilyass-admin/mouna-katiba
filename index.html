@@ -24,6 +24,12 @@
             id="message"
             placeholder="Hi! I'd like to book an appointment."
         ></textarea>
+        <label for="qr-caption">Text Below QR Code</label>
+<input
+    type="text"
+    id="qr-caption"
+    placeholder="e.g. LKATIBA MOUNA"
+>
 
         <button onclick="generateWhatsAppQR()">
             Generate QR Code
@@ -32,6 +38,7 @@
         <section id="qr-result" style="display:none;">
             <h2>Your QR Code</h2>
             <div id="qrcode"></div>
+            <p id="qr-caption-display"></p>
             <button onclick="downloadQR()">Download QR Code</button>
         </section>
     </main>
