@@ -1,122 +1,53 @@
-"use strict";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>MOUNA LKATIBA - WhatsApp QR</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-function generateWhatsAppQR() {
-    const phone = document.getElementById("phone").value.trim();
-    const message = document.getElementById("message").value.trim();
+    <main class="container">
+<h1>MOUNA LKATIBA</h1>
 
-    const captionInput = document.getElementById("qr-caption");
-    const introInput = document.getElementById("intro-text");
+<label for="intro-text">Short Introduction</label>
+<textarea id="intro-text">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</textarea>
 
-    const result = document.getElementById("qr-result");
-    const qrContainer = document.getElementById("qrcode");
+<p id="intro-display">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</p>
+        <label for="phone">WhatsApp Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="e.g. 447700900123"
+        >
 
-    const captionDisplay = document.getElementById("qr-caption-display");
-    const introDisplay = document.getElementById("intro-display");
+        <label for="message">Your Welcome Message</label>
+        <textarea
+            id="message"
+            placeholder="Hi! I'd like to book an appointment."
+        ></textarea>
+        <label for="qr-caption">Text Below QR Code</label>
+<input
+    type="text"
+    id="qr-caption"
+    placeholder="e.g. LKATIBA MOUNA"
+>
 
-    const caption = captionInput ? captionInput.value.trim() : "";
-    const intro = introInput ? introInput.value.trim() : "";
+        <button onclick="generateWhatsAppQR()">
+            Generate QR Code
+        </button>
 
-    if (!phone) {
-        alert("Please enter a WhatsApp phone number.");
-        return;
-    }
+        <section id="qr-result" style="display:none;">
+            <h2>Your QR Code</h2>
+            <div id="qrcode"></div>
+            <p id="qr-caption-display"></p>
+            <button onclick="downloadQR()">Download QR Code</button>
+        </section>
+    </main>
 
-    const cleanPhone = phone.replace(/[\s+()-]/g, "");
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
 
-    if (!/^\d{8,15}$/.test(cleanPhone)) {
-        alert("Please enter a valid international phone number.");
-        return;
-    }
-
-    if (typeof QRCode === "undefined") {
-        alert("QR Code library could not load. Please refresh the page.");
-        return;
-    }
-
-    const whatsappURL =
-        `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-
-    qrContainer.innerHTML = "";
-
-    if (captionDisplay) {
-        captionDisplay.textContent = caption;
-        captionDisplay.style.display = caption ? "block" : "none";
-    }
-
-    if (introDisplay) {
-        introDisplay.textContent = intro;
-    }
-
-    result.style.display = "block";
-
-    new QRCode(qrContainer, {
-        text: whatsappURL,
-        width: 300,
-        height: 300,
-        correctLevel: QRCode.CorrectLevel.L
-    });
-}
-
-function downloadQR() {
-    const qr = document.querySelector("#qrcode canvas");
-    const captionDisplay = document.getElementById("qr-caption-display");
-
-    if (!qr) {
-        alert("Please generate a QR Code first.");
-        return;
-    }
-
-    const caption = captionDisplay
-        ? captionDisplay.textContent.trim()
-        : "";
-
-    const output = document.createElement("canvas");
-    const ctx = output.getContext("2d");
-
-    output.width = 340;
-    output.height = caption ? 380 : 340;
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, output.width, output.height);
-
-    ctx.drawImage(qr, 20, 20, 300, 300);
-
-    if (caption) {
-        ctx.fillStyle = "#173d32";
-        ctx.font = "bold 18px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        const words = caption.split(/\s+/);
-        const lines = [];
-        let line = "";
-
-        words.forEach(word => {
-            const testLine = line ? line + " " + word : word;
-
-            if (ctx.measureText(testLine).width > 300 && line) {
-                lines.push(line);
-                line = word;
-            } else {
-                line = testLine;
-            }
-        });
-
-        if (line) {
-            lines.push(line);
-        }
-
-        const lineHeight = 24;
-        const startY = 340 + ((output.height - 340) - (lines.length * lineHeight)) / 2;
-
-        lines.forEach((text, index) => {
-            ctx.fillText(text, 170, startY + index * lineHeight);
-        });
-    }
-
-    const link = document.createElement("a");
-
-    link.download = "MOUNA-LKATIBA-QR.png";
-    link.href = output.toDataURL("image/png");
-    link.click();
-}
+</body>
+</html>
