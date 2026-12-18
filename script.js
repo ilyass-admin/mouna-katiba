@@ -1,53 +1,227 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>MOUNA LKATIBA - WhatsApp QR</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+"use strict";
 
-    <main class="container">
-<h1>MOUNA LKATIBA</h1>
+/* MOUNA LKATIBA - QR GENERATOR */
 
-<label for="intro-text">Short Introduction</label>
-<textarea id="intro-text">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</textarea>
+const QR_SIZE = 300;
 
-<p id="intro-display">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</p>
-        <label for="phone">WhatsApp Number</label>
-        <input
-            type="tel"
-            id="phone"
-            placeholder="e.g. 447700900123"
-        >
+function getValue(id) {
+    const element = document.getElementById(id);
+    return element ? element.value.trim() : "";
+}
 
-        <label for="message">Your Welcome Message</label>
-        <textarea
-            id="message"
-            placeholder="Hi! I'd like to book an appointment."
-        ></textarea>
-        <label for="qr-caption">Text Below QR Code</label>
-<input
-    type="text"
-    id="qr-caption"
-    placeholder="e.g. LKATIBA MOUNA"
->
+/* GENERATE QR */
 
-        <button onclick="generateWhatsAppQR()">
-            Generate QR Code
-        </button>
+function generateQRCode(containerId, text) {
+    const container = document.getElementById(containerId);
 
-        <section id="qr-result" style="display:none;">
-            <h2>Your QR Code</h2>
-            <div id="qrcode"></div>
-            <p id="qr-caption-display"></p>
-            <button onclick="downloadQR()">Download QR Code</button>
-        </section>
-    </main>
+    if (!container || typeof QRCode === "undefined") {
+        alert("QR Code library could not load. Please refresh the page.");
+        return false;
+    }
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="script.js"></script>
+    container.innerHTML = "";
 
-</body>
-</html>
+    new QRCode(container, {
+        text: text,
+        width: QR_SIZE,
+        height: QR_SIZE,
+        correctLevel: QRCode.CorrectLevel.L
+    });
+
+    return true;
+}
+
+/* DOWNLOAD QR */
+
+function downloadQRImage(containerId, filename, extraText = "") {
+    const container = document.getElementById(containerId);
+    const qr = container ? container.querySelector("canvas") : null;
+
+    if (!qr) {
+        alert("Please generate the QR Code first.");
+        return;
+    }
+
+    const lines = extraText
+        ? extraText.split("\n").filter(line => line.trim())
+        : [];
+
+    const output = document.createElement("canvas");
+    const ctx = output.getContext("2d");
+
+    const lineHeight = 26;
+
+    output.width = 340;
+    output.height = 340 + lines.length * lineHeight + 20;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, output.width, output.height);
+
+    ctx.drawImage(qr, 20, 20, QR_SIZE, QR_SIZE);
+
+    ctx.fillStyle = "#173d32";
+    ctx.font = "bold 17px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    lines.forEach((line, index) => {
+        ctx.fillText(
+            line,
+            170,
+            353 + index * lineHeight,
+            310
+        );
+    });
+
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = output.toDataURL("image/png");
+    link.click();
+}
+
+/* INTRODUCTION */
+
+function updateIntroduction() {
+    const intro = getValue("intro-text");
+    const display = document.getElementById("intro-display");
+
+    if (display) {
+        display.textContent = intro;
+    }
+}
+
+document.getElementById("intro-text")?.addEventListener(
+    "input",
+    updateIntroduction
+);
+
+updateIntroduction();
+
+/* WHATSAPP QR */
+
+function generateWhatsAppQR() {
+    const phone = getValue("phone");
+    const message = getValue("message");
+    const caption = getValue("qr-caption");
+
+    if (!phone) {
+        alert("Please enter a WhatsApp phone number.");
+        return;
+    }
+
+    const cleanPhone = phone.replace(/[\s+()-]/g, "");
+
+    if (!/^\d{8,15}$/.test(cleanPhone)) {
+        alert("Please enter a valid international phone number.");
+        return;
+    }
+
+    const whatsappURL =
+        `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+
+    if (!generateQRCode("qrcode", whatsappURL)) return;
+
+    const captionDisplay =
+        document.getElementById("qr-caption-display");
+
+    captionDisplay.textContent = caption;
+    captionDisplay.style.display = caption ? "block" : "none";
+
+    document.getElementById("qr-result").style.display = "block";
+
+    updateIntroduction();
+}
+
+function downloadQR() {
+    downloadQRImage(
+        "qrcode",
+        "MOUNA-LKATIBA-WHATSAPP.png",
+        getValue("qr-caption")
+    );
+}
+
+/* EMAIL QR */
+
+function generateEmailQR() {
+    const email = getValue("email");
+    const subject = getValue("email-subject");
+    const message = getValue("email-message");
+
+    if (!email) {
+        alert("Please enter an email address.");
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    const emailURL =
+        `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+
+    if (!generateQRCode("email-qrcode", emailURL)) return;
+
+    document.getElementById("email-result").style.display = "block";
+}
+
+function downloadEmailQR() {
+    downloadQRImage(
+        "email-qrcode",
+        "MOUNA-LKATIBA-EMAIL.png"
+    );
+}
+
+/* GOOGLE MAPS QR */
+
+function generateMapsQR() {
+    const address = getValue("office-address");
+    const mapsLink = getValue("maps-link");
+
+    if (!address && !mapsLink) {
+        alert("Please enter an office address or Google Maps link.");
+        return;
+    }
+
+    if (!mapsLink) {
+        alert("Please enter your Google Maps link.");
+        return;
+    }
+
+    try {
+        const url = new URL(mapsLink);
+
+        const allowedHosts = [
+            "maps.google.com",
+            "www.google.com",
+            "google.com",
+            "maps.app.goo.gl"
+        ];
+
+        if (
+            url.protocol !== "https:" ||
+            !allowedHosts.includes(url.hostname)
+        ) {
+            alert("Please enter a valid Google Maps link.");
+            return;
+        }
+
+        if (!generateQRCode("maps-qrcode", url.href)) return;
+
+        document.getElementById("office-address-display").textContent =
+            address;
+
+        document.getElementById("maps-result").style.display = "block";
+
+    } catch (error) {
+        alert("Please enter a valid Google Maps link.");
+    }
+}
+
+function downloadMapsQR() {
+    downloadQRImage(
+        "maps-qrcode",
+        "MOUNA-LKATIBA-GOOGLE-MAPS.png",
+        getValue("office-address")
+    );
+}
