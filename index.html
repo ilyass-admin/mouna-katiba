@@ -3,47 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>MOUNA LKATIBA - WhatsApp QR</title>
+    <title>MOUNA LKATIBA - Contact & QR Codes</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <main class="container">
-<h1>MOUNA LKATIBA</h1>
 
-<label for="intro-text">Short Introduction</label>
-<textarea id="intro-text">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</textarea>
+        <h1>MOUNA LKATIBA</h1>
 
-<p id="intro-display">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</p>
+        <label for="intro-text">Short Introduction</label>
+        <textarea id="intro-text">كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.</textarea>
+
+        <p id="intro-display">
+            كاتبة عدلية، مرحباً بكم. يسعدنا استقبال استفساراتكم والتواصل معكم.
+        </p>
+
+        <hr>
+
+        <h2>WhatsApp QR Code</h2>
+
         <label for="phone">WhatsApp Number</label>
-        <input
-            type="tel"
-            id="phone"
-            placeholder="e.g. 447700900123"
-        >
+        <input type="tel" id="phone" placeholder="e.g. 447700900123">
 
         <label for="message">Your Welcome Message</label>
-        <textarea
-            id="message"
-            placeholder="Hi! I'd like to book an appointment."
-        ></textarea>
-        <label for="qr-caption">Text Below QR Code</label>
-<input
-    type="text"
-    id="qr-caption"
-    placeholder="e.g. LKATIBA MOUNA"
->
+        <textarea id="message" placeholder="Hi! I'd like to contact you."></textarea>
 
-        <button onclick="generateWhatsAppQR()">
-            Generate QR Code
-        </button>
+        <label for="qr-caption">Text Below QR Code</label>
+        <input type="text" id="qr-caption" placeholder="e.g. LKATIBA MOUNA">
+
+        <button onclick="generateWhatsAppQR()">Generate WhatsApp QR</button>
 
         <section id="qr-result" style="display:none;">
-            <h2>Your QR Code</h2>
+            <h2>Your WhatsApp QR Code</h2>
             <div id="qrcode"></div>
             <p id="qr-caption-display"></p>
-            <button onclick="downloadQR()">Download QR Code</button>
+            <button onclick="downloadQR()">Download WhatsApp QR</button>
         </section>
+
+        <hr>
+
+        <h2>Email QR Code</h2>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="example@email.com">
+
+        <label for="email-subject">Email Subject</label>
+        <input type="text" id="email-subject" placeholder="Subject">
+
+        <label for="email-message">Email Message</label>
+        <textarea id="email-message" placeholder="Write your message here..."></textarea>
+
+        <button onclick="generateEmailQR()">Generate Email QR</button>
+
+        <section id="email-result" style="display:none;">
+            <h2>Your Email QR Code</h2>
+            <div id="email-qrcode"></div>
+            <button onclick="downloadEmailQR()">Download Email QR</button>
+        </section>
+
+        <hr>
+
+        <h2>Office Address</h2>
+
+        <label for="office-address">Office Address</label>
+        <textarea id="office-address" placeholder="Enter your office address..."></textarea>
+
+        <h2>Google Maps QR Code</h2>
+
+        <label for="maps-link">Google Maps Link</label>
+        <input type="url" id="maps-link" placeholder="Paste your Google Maps link here">
+
+        <button onclick="generateMapsQR()">Generate Google Maps QR</button>
+
+        <section id="maps-result" style="display:none;">
+            <h2>Find Our Office</h2>
+            <p id="office-address-display"></p>
+            <div id="maps-qrcode"></div>
+            <button onclick="downloadMapsQR()">Download Maps QR</button>
+        </section>
+
     </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
